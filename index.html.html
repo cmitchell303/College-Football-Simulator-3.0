@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>College Football Power Ratings Simulator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f8f9fa;
+      padding: 30px;
+    }
+    select, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      margin: auto;
+      max-width: 500px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>College Football Matchup Simulator</h2>
+    <p>Select two teams to compare:</p>
+
+    <select id="teamA"></select>
+    <select id="teamB"></select>
+    <br>
+    <button onclick="runSimulation()">Run</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const ratings = {
+      "Air Force": -7.4,
+      "Akron": -24.7,
+      "Alabama": 29,
+      "App State": -12.3,
+      "Arizona": 7.8,
+      "Arizona St": 10.1,
+      "Arkansas": 15.1,
+      "Arkansas St": -12.6,
+      "Army": -4,
+      "Auburn": 16.8,
+      "Ball St": -24,
+      "Baylor": 9.8,
+      "Boise St": 2.9,
+      "Boston College": 4.6,
+      "Bowling Green": -8.3,
+      "Buffalo": -7.3,
+      "BYU": 15.3,
+      "California": 5.3,
+      "C Michigan": -17.6,
+      "Charlotte": -23.6,
+      "Cincinnati": 11.8,
+      "Clemson": 16.1,
+      "Coastal Car": -19.9,
+      "Colorado": 2.8,
+      "Colorado St": -8.6,
+      "Duke": 0.8,
+      "Delaware": -12.9,
+      "E Carolina": 3.5,
+      "E Michigan": -20.8,
+      "Florida": 16.4,
+      "Florida Atlantic": -15,
+      "Florida Intl": -9.7,
+      "Florida St": 21.7,
+      "Fresno St": 1.4,
+      "Georgia": 23,
+      "Georgia So": -10.1,
+      "Georgia St": -18.5,
+      "Georgia Tech": 13.3,
+      "Hawai'i": -10.8,
+      "Houston": 7.5,
+      "Illinois": 18.4,
+      "Indiana": 20.4,
+      "Iowa": 10.2,
+      "Iowa St": 8.9,
+      "J Madison": 1,
+      "Jacksonville St": -8.6,
+      "Kansas": 11.5,
+      "Kansas St": 3.7,
+      "Kennesaw St": -18.1,
+      "Kent St": -25.4,
+      "Kentucky": 7.3,
+      "Liberty": -7.8,
+      "Louisiana": -10.2,
+      "Louisiana Tech": -3.4,
+      "Louisville": 11.6,
+      "Marshall": -11.7,
+      "Maryland": -0.3,
+      "Memphis": 3.2,
+      "Miami": 20.4,
+      "Miami OH": -10.3,
+      "Michigan": 19.7,
+      "Michigan St": 3.2,
+      "Middle Tenn": -20.7,
+      "Minnesota": 8.7,
+      "Mississippi": 21.1,
+      "Mississippi St": 9.7,
+      "Missouri": 18.5,
+      "Missouri St": -18.5,
+      "N Illinois": -15.8,
+      "N Texas": 3.1,
+      "Navy": 3.5,
+      "Nebraska": 20,
+      "Nevada": -17.9,
+      "New Mexico": -7.4,
+      "New Mexico St": -20.2,
+      "North Carolina": -3.8,
+      "Northwestern": -1,
+      "Notre Dame": 21.1,
+      "Ohio": 1.6,
+      "Ohio St": 29.3,
+      "Oklahoma": 21,
+      "Oklahoma St": -8.7,
+      "Old Dominion": 4.4,
+      "Oregon": 28.2,
+      "Oregon St": -7,
+      "Penn St": 22.9,
+      "Pittsburgh": 7.7,
+      "Purdue": -3.9,
+      "Rice": -13.8,
+      "Rutgers": 9.4,
+      "S Alabama": -4.7,
+      "S Florida": 4.5,
+      "Sam Houston": -18.8,
+      "San Diego St": -13.9,
+      "San Jose St": -10.2,
+      "SMU": 7.6,
+      "Southern Miss": -10.1,
+      "South Carolina": 8.1,
+      "Stanford": -3.7,
+      "Syracuse": 3.9,
+      "TCU": 11.3,
+      "Temple": -8.9,
+      "Tennessee": 19.7,
+      "Texas": 21.4,
+      "Texas A&M": 18.2,
+      "Texas St": -2.4,
+      "Texas Tech": 18.6,
+      "Toledo": 6.3,
+      "Troy": -8.6,
+      "Tulane": 5.2,
+      "Tulsa": -16.4,
+      "UAB": -16.2,
+      "UCF": 5.2,
+      "UCLA": -7.2,
+      "UConn": -2.7,
+      "UL Monroe": -18.5,
+      "UMass": -29,
+      "UNLV": -3.8,
+      "USC": 21.4,
+      "UTEP": -10.7,
+      "UTSA": -2.3,
+      "Utah": 18.5,
+      "Utah St": -6.3,
+      "Vanderbilt": 15.6,
+      "Virginia": 5,
+      "Virginia Tech": -3.8,
+      "Wake Forest": -7.6,
+      "Washington": 12.3,
+      "Washington St": -14.4,
+      "W Kentucky": -5.8,
+      "West Virginia": 4.4,
+      "W Michigan": -13.1,
+      "Wisconsin": 7.4,
+      "Wyoming": -10.1
+    };
+
+    // Get sorted team names
+    const sortedTeams = Object.keys(ratings).sort();
+
+    const teamA = document.getElementById("teamA");
+    const teamB = document.getElementById("teamB");
+
+    sortedTeams.forEach(team => {
+      let optionA = document.createElement("option");
+      optionA.value = team;
+      optionA.text = team;
+      teamA.appendChild(optionA);
+
+      let optionB = document.createElement("option");
+      optionB.value = team;
+      optionB.text = team;
+      teamB.appendChild(optionB);
+    });
+
+    function runSimulation() {
+      const tA = teamA.value;
+      const tB = teamB.value;
+      if (tA === tB) {
+        document.getElementById("result").innerHTML = "Please select two different teams.";
+        return;
+      }
+
+      const diff = (ratings[tA] - ratings[tB]).toFixed(1);
+      let favored, line;
+
+      if (diff > 0) {
+        favored = tA;
+        line = diff;
+      } else {
+        favored = tB;
+        line = -diff;
+      }
+
+      document.getElementById("result").innerHTML =
+        `${favored} should be favored by ${line} points.`;
+    }
+  </script>
+</body>
+</html>
